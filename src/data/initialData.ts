@@ -1,16 +1,22 @@
-import { Board, Task, DailySchedule } from '../types';
+import { Board, Stage, Task, DailySchedule } from '../types';
 
-export const INITIAL_COLUMNS = [
-  { id: 'backlog', title: 'Backlog', color: '#747878' },
-  { id: 'pending', title: 'Pending', color: '#ffdbca' },
-  { id: 'in-progress', title: 'In Progress', color: '#e0e5cc' },
-  { id: 'done', title: 'Done', color: '#5c614d' },
+const nowISO = new Date().toISOString();
+
+export const INITIAL_COLUMNS: Stage[] = [
+  { id: 'backlog', board_id: 'board-main-01', title: 'Backlog', position: 1, created_at: nowISO, updated_at: nowISO, color: '#747878' },
+  { id: 'pending', board_id: 'board-main-01', title: 'Pending', position: 2, created_at: nowISO, updated_at: nowISO, color: '#ffdbca' },
+  { id: 'in-progress', board_id: 'board-main-01', title: 'In Progress', position: 3, created_at: nowISO, updated_at: nowISO, color: '#e0e5cc' },
+  { id: 'done', board_id: 'board-main-01', title: 'Done', position: 4, created_at: nowISO, updated_at: nowISO, color: '#5c614d' },
 ];
 
 export const INITIAL_BOARD: Board = {
-  id: 'main-board',
-  name: 'Main Product Strategy',
-  description: 'Analog Intent personal focus board',
+  id: 'board-main-01',
+  user_id: 'usr_default_01',
+  title: 'Main Product Strategy',
+  descrip: 'Analog Intent personal focus board and workspace kanban',
+  created_at: nowISO,
+  updated_at: nowISO,
+  stages: INITIAL_COLUMNS,
   columns: INITIAL_COLUMNS,
 };
 

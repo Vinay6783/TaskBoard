@@ -23,17 +23,28 @@ export interface Task {
   completedAt?: string;
 }
 
-export interface Column {
-  id: string;
+export interface Stage {
+  id: string; // PK
+  board_id: string; // FK -> Board, cascade delete
   title: string;
-  color?: string;
+  position: number; // UNIQUE(board_id, position)
+  created_at: string;
+  updated_at: string;
+  color?: string; // Optional UI accent color
 }
 
+// Column alias for UI compatibility
+export type Column = Stage;
+
 export interface Board {
-  id: string;
-  name: string;
-  description: string;
-  columns: Column[];
+  id: string; // PK
+  user_id: string; // FK -> User, cascade delete
+  title: string;
+  descrip: string;
+  created_at: string;
+  updated_at: string;
+  stages?: Stage[];
+  columns?: Stage[]; // for UI compatibility
 }
 
 export interface TimeSlot {

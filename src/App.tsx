@@ -9,20 +9,27 @@ import { TrashView } from './components/TrashView';
 import { TaskModal } from './components/TaskModal';
 import { SettingsModal } from './components/SettingsModal';
 import { HelpModal } from './components/HelpModal';
-import { Task, Column, DailySchedule, TimeSlot, ActiveTab } from './types';
+import { WorkspaceModal } from './components/WorkspaceModal';
+import { Task, Column, Stage, Board, DailySchedule, TimeSlot, ActiveTab } from './types';
 import {
   loadTasks,
   saveTasks,
   loadColumns,
   saveColumns,
+  loadBoards,
+  saveBoards,
   loadSchedule,
   saveSchedule,
   computeMetrics,
+  createNewBoard,
+  createNewStage,
 } from './lib/storage';
 import { INITIAL_BOARD, INITIAL_TASKS, INITIAL_SCHEDULE, INITIAL_COLUMNS } from './data/initialData';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('analytics');
+  const [boards, setBoards] = useState<Board[]>(() => loadBoards());
+  const [currentBoardId, setCurrentBoardId] = useState<string>(() => boards[0]?.id || INITIAL_BOARD.id);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [columns, setColumns] = useState<Column[]>([]);
   const [schedule, setSchedule] = useState<DailySchedule>({ date: '', slots: [] });
@@ -36,13 +43,17 @@ export default function App() {
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [defaultColumnForModal, setDefaultColumnForModal] = useState('backlog');
+  const [isWorkspaceModalOpen, setIsWorkspaceModalOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   // Initialize data on mount
   useEffect(() => {
     setTasks(loadTasks());
-    setColumns(loadColumns());
+    const loadedB = loadBoards();
+    setBoards(loadedB);
+    const activeB = loadedB.find((b) => b.id === currentBoardId) || loadedB[0] || INITIAL_BOARD;
+    setColumns(activeB.stages || activeB.columns || loadColumns());
     setSchedule(loadSchedule());
   }, []);
 
@@ -55,6 +66,13 @@ export default function App() {
   const updateColumnsState = (newCols: Column[]) => {
     setColumns(newCols);
     saveColumns(newCols);
+    setBoards((prev) =>
+      prev.map((b) =>
+        b.id === currentBoardId
+          ? { ...b, stages: newCols, columns: newCols, updated_at: new Date().toISOString() }
+          : b
+      )
+    );
   };
 
   const updateScheduleState = (newSched: DailySchedule) => {
@@ -140,14 +158,50 @@ export default function App() {
     updateTasksState(updated);
   };
 
-  // Column Handlers
-  const handleAddColumn = (title: string) => {
-    const newCol: Column = {
-      id: 'col-' + Date.now(),
-      title,
-      color: '#181919',
-    };
-    updateColumnsState([...columns, newCol]);
+  // Column (Stage) & Workspace (Board) Handlers
+  const handleSelectBoard = (boardId: string) => {
+    setCurrentBoardId(boardId);
+    const selectedBoard = boards.find((b) => b.id === boardId);
+    if (selectedBoard) {
+      const boardStages = selectedBoard.stages || selectedBoard.columns || INITIAL_COLUMNS;
+      setColumns(boardStages);
+      saveColumns(boardStages);
+    }
+  };
+
+  const handleDeleteBoard = (boardId: string) => {
+    if (boards.length <= 1) {
+      alert('At least one workspace board must remain.');
+      return;
+    }
+    const updated = boards.filter((b) => b.id !== boardId);
+    setBoards(updated);
+    saveBoards(updated);
+    if (currentBoardId === boardId) {
+      const nextBoard = updated[0];
+      if (nextBoard) {
+        setCurrentBoardId(nextBoard.id);
+        const nextStages = nextBoard.stages || nextBoard.columns || INITIAL_COLUMNS;
+        setColumns(nextStages);
+        saveColumns(nextStages);
+      }
+    }
+  };
+
+  const handleAddWorkspace = (title: string, descrip?: string) => {
+    const newBoard = createNewBoard(title, descrip || '');
+    setBoards((prev) => [...prev, newBoard]);
+    setCurrentBoardId(newBoard.id);
+    const initialStages = newBoard.stages || newBoard.columns || INITIAL_COLUMNS;
+    setColumns(initialStages);
+    saveColumns(initialStages);
+    setActiveTab('board');
+  };
+
+  const handleAddColumn = (title: string, color?: string) => {
+    const newStage = createNewStage(currentBoardId, title, columns.length, color);
+    const updatedCols = [...columns, newStage];
+    updateColumnsState(updatedCols);
   };
 
   const handleDeleteColumn = (columnId: string) => {
@@ -241,6 +295,8 @@ export default function App() {
 
   const metrics = computeMetrics(tasks, schedule);
 
+  const activeBoard = boards.find((b) => b.id === currentBoardId) || boards[0] || INITIAL_BOARD;
+
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 antialiased flex flex-col font-sans">
       {/* Sidebar Navigation */}
@@ -248,6 +304,11 @@ export default function App() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onNewTask={() => handleOpenTaskModal()}
+        onAddWorkspace={() => setIsWorkspaceModalOpen(true)}
+        boards={boards}
+        currentBoardId={currentBoardId}
+        onSelectBoard={handleSelectBoard}
+        onDeleteBoard={handleDeleteBoard}
         activeCount={activeCount}
         archiveCount={archiveCount}
         trashCount={trashCount}
@@ -282,11 +343,15 @@ export default function App() {
           <KanbanView
             tasks={tasks}
             columns={columns}
+            boards={boards}
+            activeBoard={activeBoard}
+            onSelectBoard={handleSelectBoard}
             onOpenTaskModal={handleOpenTaskModal}
             onMoveTask={handleMoveTask}
             onArchiveTask={handleArchiveTask}
             onTrashTask={handleTrashTask}
             onAddColumn={handleAddColumn}
+            onAddWorkspace={() => setIsWorkspaceModalOpen(true)}
             onDeleteColumn={handleDeleteColumn}
             searchQuery={searchQuery}
           />
@@ -352,6 +417,12 @@ export default function App() {
       <HelpModal
         isOpen={isHelpOpen}
         onClose={() => setIsHelpOpen(false)}
+      />
+
+      <WorkspaceModal
+        isOpen={isWorkspaceModalOpen}
+        onClose={() => setIsWorkspaceModalOpen(false)}
+        onSave={(title, descrip) => handleAddWorkspace(title, descrip)}
       />
     </div>
   );

@@ -1,9 +1,69 @@
-import { Task, Column, DailySchedule, ConsistencyMetrics } from '../types';
-import { INITIAL_COLUMNS, INITIAL_TASKS, INITIAL_SCHEDULE } from '../data/initialData';
+import { Task, Column, Board, DailySchedule, ConsistencyMetrics } from '../types';
+import { INITIAL_COLUMNS, INITIAL_TASKS, INITIAL_SCHEDULE, INITIAL_BOARD } from '../data/initialData';
 
 const TASKS_KEY = 'taskboard_tasks_v1';
 const COLUMNS_KEY = 'taskboard_columns_v1';
+const BOARDS_KEY = 'taskboard_boards_v1';
 const SCHEDULE_KEY = 'taskboard_schedule_v1';
+
+export function loadBoards(): Board[] {
+  try {
+    const raw = localStorage.getItem(BOARDS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {
+    console.error('Failed to load boards', e);
+  }
+  return [INITIAL_BOARD];
+}
+
+export function saveBoards(boards: Board[]): void {
+  try {
+    localStorage.setItem(BOARDS_KEY, JSON.stringify(boards));
+  } catch (e) {
+    console.error('Failed to save boards', e);
+  }
+}
+
+export function createNewBoard(title: string, descrip: string, currentUserId: string = 'usr_default_01'): Board {
+  const nowISO = new Date().toISOString();
+  const boardId = `board_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+
+  const defaultStages: Column[] = [
+    { id: `stage_backlog_${Date.now()}`, board_id: boardId, title: 'Backlog', position: 1, created_at: nowISO, updated_at: nowISO, color: '#747878' },
+    { id: `stage_pending_${Date.now()}`, board_id: boardId, title: 'Pending', position: 2, created_at: nowISO, updated_at: nowISO, color: '#ffdbca' },
+    { id: `stage_in_progress_${Date.now()}`, board_id: boardId, title: 'In Progress', position: 3, created_at: nowISO, updated_at: nowISO, color: '#e0e5cc' },
+    { id: `stage_done_${Date.now()}`, board_id: boardId, title: 'Done', position: 4, created_at: nowISO, updated_at: nowISO, color: '#5c614d' },
+  ];
+
+  const newBoard: Board = {
+    id: boardId,
+    user_id: currentUserId,
+    title: title,
+    descrip: descrip,
+    created_at: nowISO,
+    updated_at: nowISO,
+    stages: defaultStages,
+    columns: defaultStages,
+  };
+
+  const existingBoards = loadBoards();
+  const updatedBoards = [...existingBoards, newBoard];
+  saveBoards(updatedBoards);
+  return newBoard;
+}
+
+export function createNewStage(boardId: string, title: string, currentStageCount: number, color?: string): Column {
+  const nowISO = new Date().toISOString();
+  return {
+    id: `stage_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+    board_id: boardId,
+    title: title.toUpperCase(),
+    position: currentStageCount + 1,
+    created_at: nowISO,
+    updated_at: nowISO,
+    color: color || '#6366f1',
+  };
+}
 
 export function loadTasks(): Task[] {
   try {

@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, MoreVertical, Calendar, CheckSquare, Clock, Tag, MoveRight, Trash2, Archive, Edit3, Filter, ChevronDown, ChevronRight } from 'lucide-react';
-import { Task, Column, Priority } from '../types';
+import { Plus, MoreVertical, Calendar, CheckSquare, Clock, Tag, MoveRight, Trash2, Archive, Edit3, Filter, ChevronDown, ChevronRight, Folder, LayoutGrid, Layers } from 'lucide-react';
+import { Task, Column, Priority, Board } from '../types';
 
 interface KanbanViewProps {
   tasks: Task[];
   columns: Column[];
+  boards?: Board[];
+  activeBoard?: Board;
+  onSelectBoard?: (boardId: string) => void;
   onOpenTaskModal: (task?: Task, columnId?: string) => void;
   onMoveTask: (taskId: string, targetColumnId: string) => void;
   onArchiveTask: (taskId: string) => void;
@@ -14,9 +17,22 @@ interface KanbanViewProps {
   searchQuery: string;
 }
 
+const STAGE_COLOR_OPTIONS = [
+  { name: 'Indigo', hex: '#6366f1' },
+  { name: 'Emerald', hex: '#10b981' },
+  { name: 'Amber', hex: '#f59e0b' },
+  { name: 'Rose', hex: '#f43f5e' },
+  { name: 'Purple', hex: '#8b5cf6' },
+  { name: 'Cyan', hex: '#06b6d4' },
+  { name: 'Slate', hex: '#475569' },
+];
+
 export const KanbanView: React.FC<KanbanViewProps> = ({
   tasks,
   columns,
+  boards = [],
+  activeBoard,
+  onSelectBoard,
   onOpenTaskModal,
   onMoveTask,
   onArchiveTask,
@@ -30,6 +46,7 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedPriority, setSelectedPriority] = useState<string>('all');
   const [newColumnTitle, setNewColumnTitle] = useState<string>('');
+  const [newColumnColor, setNewColumnColor] = useState<string>('#6366f1');
   const [showAddColumnInput, setShowAddColumnInput] = useState<boolean>(false);
   const [expandedColumnIds, setExpandedColumnIds] = useState<string[]>(() =>
     columns.length > 0 ? [columns[0].id] : []
@@ -107,28 +124,53 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
   const handleCreateColumn = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newColumnTitle.trim()) return;
-    onAddColumn(newColumnTitle.trim());
+    onAddColumn(newColumnTitle.trim(), newColumnColor);
     setNewColumnTitle('');
+    setNewColumnColor('#6366f1');
     setShowAddColumnInput(false);
   };
 
   return (
     <div className="flex flex-col min-h-full md:h-[calc(100vh-7rem)] space-y-4 md:space-y-6">
       {/* Board Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-white/60 p-4 rounded-2xl border border-slate-200/80 shadow-xs">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            TaskBoard Workspace
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Manage your high-priority projects and tasks in structured visual columns.
+          <div className="flex items-center gap-2.5">
+            <div className="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg">
+              <Folder size={20} />
+            </div>
+            <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
+              {activeBoard?.title || 'Main Product Strategy'}
+            </h1>
+          </div>
+          <p className="text-xs text-slate-500 mt-1 pl-9">
+            {activeBoard?.descrip || 'Manage your high-priority tasks across visual stage columns.'}
           </p>
         </div>
 
-        {/* Filters and Add Column */}
-        <div className="flex flex-wrap items-center gap-3">
+        {/* Filters, Workspace Switcher, and Actions */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Workspace Switcher Dropdown */}
+          {boards.length > 0 && onSelectBoard && (
+            <div className="flex items-center gap-1.5 text-xs bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-xs">
+              <Layers size={14} className="text-indigo-500 shrink-0" />
+              <span className="text-slate-400 font-medium hidden sm:inline">Workspace:</span>
+              <select
+                value={activeBoard?.id}
+                onChange={(e) => onSelectBoard(e.target.value)}
+                className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer pr-1"
+              >
+                {boards.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {/* Category Filter */}
-          <div className="flex items-center gap-2 text-xs bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-xs">
+          <div className="flex items-center gap-2 text-xs bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-xs">
             <Filter size={14} className="text-slate-400" />
             <select
               value={selectedCategory}
@@ -145,7 +187,7 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
           </div>
 
           {/* Priority Filter */}
-          <div className="flex items-center gap-2 text-xs bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-xs">
+          <div className="flex items-center gap-2 text-xs bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-xs">
             <select
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
@@ -159,26 +201,44 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
             </select>
           </div>
 
-          {/* Add Column Button / Form */}
+          {/* Add Stage (Column) Button / Form */}
           {showAddColumnInput ? (
-            <form onSubmit={handleCreateColumn} className="flex items-center gap-2">
+            <form onSubmit={handleCreateColumn} className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-xl border border-indigo-200 shadow-sm animate-in fade-in duration-150">
               <input
                 type="text"
                 placeholder="Stage name..."
                 autoFocus
                 value={newColumnTitle}
                 onChange={(e) => setNewColumnTitle(e.target.value)}
-                className="text-xs bg-white px-3 py-1.5 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="text-xs bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium"
               />
+              <div className="flex items-center gap-1.5 px-1 bg-slate-50 py-1 rounded-lg border border-slate-200">
+                <span className="text-[10px] text-slate-400 font-semibold uppercase px-1">Color</span>
+                {STAGE_COLOR_OPTIONS.map((c) => (
+                  <button
+                    key={c.hex}
+                    type="button"
+                    onClick={() => setNewColumnColor(c.hex)}
+                    className={`w-4 h-4 rounded-full transition-all flex items-center justify-center ${
+                      newColumnColor === c.hex ? 'ring-2 ring-indigo-500 ring-offset-1 scale-110' : 'hover:scale-105 opacity-80 hover:opacity-100'
+                    }`}
+                    style={{ backgroundColor: c.hex }}
+                    title={c.name}
+                  />
+                ))}
+              </div>
               <button
                 type="submit"
                 className="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 shadow-xs"
               >
-                Add
+                Add Stage
               </button>
               <button
                 type="button"
-                onClick={() => setShowAddColumnInput(false)}
+                onClick={() => {
+                  setShowAddColumnInput(false);
+                  setNewColumnTitle('');
+                }}
                 className="px-2 py-1.5 text-xs text-slate-500 hover:text-slate-900"
               >
                 Cancel
@@ -187,11 +247,14 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
           ) : (
             <button
               onClick={() => setShowAddColumnInput(true)}
-              className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1.5 border border-slate-200 shadow-xs"
+              className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors flex items-center gap-1.5 border border-indigo-200/80 shadow-xs active:scale-98"
+              title="Add a new stage column to this workspace"
             >
-              <Plus size={14} /> Add Column
+              <Plus size={14} /> Add Stage
             </button>
           )}
+
+          
         </div>
       </div>
 
