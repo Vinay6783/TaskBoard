@@ -211,53 +211,55 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </aside>
 
       {/* Bottom Mobile Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 w-full bg-slate-900 border-t border-slate-800 h-16 z-50 flex justify-around items-center px-2 shadow-lg">
+      <nav className="md:hidden fixed bottom-0 left-0 w-full bg-slate-900 border-t border-slate-800 h-16 z-50 grid grid-cols-5 items-center px-1 shadow-lg">
         <button
           onClick={() => setActiveTab('board')}
-          className={`flex flex-col items-center justify-center py-1 px-3 ${
+          className={`flex flex-col items-center justify-center py-1 w-full ${
             activeTab === 'board' ? 'text-indigo-400 font-bold border-t-2 border-indigo-500' : 'text-slate-400'
           }`}
         >
           <LayoutGrid size={18} />
-          <span className="text-[10px] mt-1">Board</span>
+          <span className="text-[10px] mt-0.5">Board</span>
         </button>
 
         <button
           onClick={() => setActiveTab('planner')}
-          className={`flex flex-col items-center justify-center py-1 px-3 ${
+          className={`flex flex-col items-center justify-center py-1 w-full ${
             activeTab === 'planner' ? 'text-indigo-400 font-bold border-t-2 border-indigo-500' : 'text-slate-400'
           }`}
         >
           <Calendar size={18} />
-          <span className="text-[10px] mt-1">Planner</span>
+          <span className="text-[10px] mt-0.5">Planner</span>
         </button>
 
-        <button
-          onClick={onNewTask}
-          className="bg-indigo-600 text-white p-2.5 rounded-full -mt-5 shadow-md border-2 border-slate-900"
-          title="New Task"
-        >
-          <Plus size={20} />
-        </button>
+        <div className="flex items-center justify-center w-full">
+          <button
+            onClick={onNewTask}
+            className="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg -mt-6 border-4 border-slate-900 transition-transform"
+            title="New Task"
+          >
+            <Plus size={22} className="stroke-[2.5]" />
+          </button>
+        </div>
 
         <button
           onClick={() => setActiveTab('analytics')}
-          className={`flex flex-col items-center justify-center py-1 px-3 ${
+          className={`flex flex-col items-center justify-center py-1 w-full ${
             activeTab === 'analytics' ? 'text-indigo-400 font-bold border-t-2 border-indigo-500' : 'text-slate-400'
           }`}
         >
           <BarChart2 size={18} />
-          <span className="text-[10px] mt-1">Analytics</span>
+          <span className="text-[10px] mt-0.5">Analytics</span>
         </button>
 
         <button
           onClick={() => setActiveTab('archive')}
-          className={`flex flex-col items-center justify-center py-1 px-3 ${
+          className={`flex flex-col items-center justify-center py-1 w-full ${
             activeTab === 'archive' ? 'text-indigo-400 font-bold border-t-2 border-indigo-500' : 'text-slate-400'
           }`}
         >
           <Archive size={18} />
-          <span className="text-[10px] mt-1">Archive</span>
+          <span className="text-[10px] mt-0.5">Archive</span>
         </button>
       </nav>
     </>

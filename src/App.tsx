@@ -276,7 +276,7 @@ export default function App() {
           isSidebarExpanded
             ? 'md:ml-64 md:w-[calc(100%-256px)]'
             : 'md:ml-16 md:w-[calc(100%-64px)]'
-        } pt-20 md:pt-24 p-4 md:p-8 flex-1 overflow-y-auto transition-all duration-300 ease-in-out`}
+        } pt-3 md:pt-24 px-3.5 py-3 md:p-8 pb-28 md:pb-8 flex-1 overflow-y-auto transition-all duration-300 ease-in-out`}
       >
         {activeTab === 'board' && (
           <KanbanView

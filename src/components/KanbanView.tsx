@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Plus, MoreVertical, Calendar, CheckSquare, Clock, Tag, MoveRight, Trash2, Archive, Edit3, Filter } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Plus, MoreVertical, Calendar, CheckSquare, Clock, Tag, MoveRight, Trash2, Archive, Edit3, Filter, ChevronDown, ChevronRight } from 'lucide-react';
 import { Task, Column, Priority } from '../types';
 
 interface KanbanViewProps {
@@ -31,6 +31,15 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
   const [selectedPriority, setSelectedPriority] = useState<string>('all');
   const [newColumnTitle, setNewColumnTitle] = useState<string>('');
   const [showAddColumnInput, setShowAddColumnInput] = useState<boolean>(false);
+  const [expandedColumnIds, setExpandedColumnIds] = useState<string[]>(() =>
+    columns.length > 0 ? [columns[0].id] : []
+  );
+
+  const toggleColumnExpand = (colId: string) => {
+    setExpandedColumnIds((prev) =>
+      prev.includes(colId) ? prev.filter((id) => id !== colId) : [...prev, colId]
+    );
+  };
 
   // Filter tasks
   const activeTasks = tasks.filter((t) => !t.archived && !t.trashed);
@@ -104,7 +113,7 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-7rem)] space-y-6">
+    <div className="flex flex-col min-h-full md:h-[calc(100vh-7rem)] space-y-4 md:space-y-6">
       {/* Board Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -187,10 +196,11 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
       </div>
 
       {/* Columns Container */}
-      <div className="flex-1 overflow-x-auto pb-4 -mx-2 px-2 flex gap-6 items-start">
+      <div className="flex-1 md:overflow-x-auto pb-6 md:pb-4 -mx-2 px-2 flex flex-col md:flex-row gap-2.5 md:gap-6 items-stretch md:items-start">
         {columns.map((column) => {
           const colTasks = filteredTasks.filter((t) => t.columnId === column.id);
           const isTarget = dragOverColumnId === column.id;
+          const isMobileExpanded = expandedColumnIds.includes(column.id);
 
           return (
             <div
@@ -198,44 +208,66 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
               onDragOver={(e) => handleDragOver(e, column.id)}
               onDragLeave={() => handleDragLeave(column.id)}
               onDrop={(e) => handleDrop(e, column.id)}
-              className={`w-80 shrink-0 flex flex-col gap-3 transition-all duration-150 ${
+              className={`w-full md:w-80 md:shrink-0 flex flex-col gap-2.5 md:gap-3 transition-all duration-200 ${
                 isTarget ? 'opacity-90' : ''
               }`}
             >
-              {/* Column Header */}
-              <div className="flex items-center justify-between px-1">
-                <div className="flex items-center gap-2">
+              {/* Column Header - Clickable Accordion Header on Mobile */}
+              <div
+                onClick={() => toggleColumnExpand(column.id)}
+                className={`flex items-center justify-between px-3.5 py-3 bg-white md:bg-transparent rounded-xl md:rounded-none border md:border-none border-slate-200 shadow-xs md:shadow-none cursor-pointer md:cursor-default transition-all ${
+                  isMobileExpanded ? 'border-indigo-300 ring-1 ring-indigo-500/20' : ''
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
                   <div
-                    className="w-2.5 h-2.5 rounded-full"
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: column.color || '#6366f1' }}
                   ></div>
-                  <h3 className="font-bold text-slate-500 uppercase text-xs tracking-widest">
-                    {column.title} ({colTasks.length})
+                  <h3 className="font-bold text-slate-800 md:text-slate-500 uppercase text-xs tracking-wider md:tracking-widest flex items-center gap-2">
+                    <span>{column.title}</span>
+                    <span className="bg-slate-100 md:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full text-[10px] font-bold">
+                      {colTasks.length}
+                    </span>
                   </h3>
                 </div>
 
                 <div className="flex items-center gap-1">
                   <button
-                    onClick={() => onOpenTaskModal(undefined, column.id)}
-                    className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-700 transition-colors"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenTaskModal(undefined, column.id);
+                    }}
+                    className="p-1 rounded hover:bg-slate-100 md:hover:bg-slate-200 text-slate-400 hover:text-slate-700 transition-colors"
                     title="Add Task to Stage"
                   >
                     <Plus size={16} />
                   </button>
                   {columns.length > 1 && (
                     <button
-                      onClick={() => onDeleteColumn(column.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteColumn(column.id);
+                      }}
                       className="p-1 rounded hover:bg-rose-100 text-slate-400 hover:text-rose-600 transition-colors"
                       title="Delete Stage"
                     >
                       <Trash2 size={14} />
                     </button>
                   )}
+                  {/* Chevron indicator for mobile accordion */}
+                  <div className="md:hidden text-slate-400 ml-1 p-0.5">
+                    {isMobileExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+                  </div>
                 </div>
               </div>
 
-              {/* Cards List */}
-              <div className="flex flex-col gap-3 min-h-[160px] p-1">
+              {/* Cards List - Collapsible on Mobile, always visible on Desktop */}
+              <div
+                className={`${
+                  isMobileExpanded ? 'flex' : 'hidden md:flex'
+                } flex-col gap-3 min-h-[120px] p-1`}
+              >
                 {colTasks.length === 0 ? (
                   <div className="h-32 border-2 border-dashed border-slate-200 rounded-xl flex items-center justify-center">
                     <span className="text-slate-400 text-xs font-medium uppercase tracking-wider">
