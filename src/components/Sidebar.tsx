@@ -1,5 +1,5 @@
-import React from 'react';
-import { LayoutGrid, Calendar, BarChart2, Archive, Trash2, Plus, PanelLeftClose, PanelLeft, ChevronRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { LayoutGrid, Calendar, BarChart2, Archive, Trash2, Plus, PanelLeftClose, PanelLeft } from 'lucide-react';
 import { ActiveTab } from '../types';
 
 interface SidebarProps {
@@ -11,6 +11,7 @@ interface SidebarProps {
   trashCount: number;
   isCollapsed: boolean;
   setIsCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
+  onHoverChange?: (hovered: boolean) => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -22,36 +23,55 @@ export const Sidebar: React.FC<SidebarProps> = ({
   trashCount,
   isCollapsed,
   setIsCollapsed,
+  onHoverChange,
 }) => {
+  const [isHovered, setIsHovered] = useState(false);
+
+  const handleMouseEnter = () => {
+    setIsHovered(true);
+    onHoverChange?.(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    onHoverChange?.(false);
+  };
+
+  // Expanded if cursor is over sidebar OR if manually expanded via button on smaller/medium screens
+  const isExpanded = isHovered || !isCollapsed;
+
   return (
     <>
-      {/* Desktop Side Navigation */}
+      {/* Desktop / Tablet Side Navigation */}
       <aside
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
         className={`hidden md:flex bg-slate-900 text-slate-300 left-0 top-0 h-full ${
-          isCollapsed ? 'w-16' : 'w-64'
-        } border-r border-slate-800 flex-col py-6 z-40 fixed transition-all duration-300 ease-in-out`}
+          isExpanded ? 'w-64 shadow-2xl' : 'w-16'
+        } border-r border-slate-800 flex-col py-6 z-40 fixed transition-all duration-300 ease-in-out overflow-hidden`}
       >
         {/* Brand Header & Toggle */}
-        <div className={`px-4 mb-6 flex items-center ${isCollapsed ? 'justify-center flex-col gap-3' : 'justify-between'}`}>
-          <div className="flex items-center gap-3">
+        <div className={`px-4 mb-6 flex items-center ${isExpanded ? 'justify-between' : 'justify-center flex-col gap-3'}`}>
+          <div className="flex items-center gap-3 overflow-hidden">
             <div className="w-10 h-10 rounded-lg bg-indigo-500 text-white font-bold flex items-center justify-center text-xl shadow-md shrink-0">
               T
             </div>
-            {!isCollapsed && (
-              <div className="overflow-hidden transition-all duration-200">
+            {isExpanded && (
+              <div className="overflow-hidden transition-all duration-200 whitespace-nowrap">
                 <h1 className="text-lg font-bold text-white tracking-tight leading-none">
                   TaskBoard
                 </h1>
                 <p className="text-[10px] text-slate-400 mt-0.5 font-medium tracking-wider uppercase">
-                  Marketing Web
+                  Workspace
                 </p>
               </div>
             )}
           </div>
 
+          {/* Toggle Button: Hidden on large screens (hover only), visible on smaller/medium screens (md to lg) */}
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
+            className="lg:hidden p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors shrink-0"
             title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
           >
             {isCollapsed ? <PanelLeft size={18} /> : <PanelLeftClose size={18} />}
@@ -63,22 +83,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             onClick={onNewTask}
             className={`w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-lg font-semibold text-sm transition-all flex items-center justify-center shadow-sm ${
-              isCollapsed ? 'px-0' : 'px-4 gap-2'
+              isExpanded ? 'px-4 gap-2' : 'px-0'
             }`}
             title="Add Task"
           >
-            <Plus size={18} />
-            {!isCollapsed && <span>Add Task</span>}
+            <Plus size={18} className="shrink-0" />
+            {isExpanded && <span className="whitespace-nowrap">Add Task</span>}
           </button>
         </div>
 
         {/* Navigation Items */}
-        <ul className="flex-1 px-2 space-y-1.5">
+        <ul className="flex-1 px-2 space-y-1.5 overflow-x-hidden">
           <li>
             <button
               onClick={() => setActiveTab('board')}
               className={`w-full flex items-center ${
-                isCollapsed ? 'justify-center p-2.5' : 'justify-between px-3 py-2.5'
+                isExpanded ? 'justify-between px-3 py-2.5' : 'justify-center p-2.5'
               } rounded-lg text-sm font-medium transition-all ${
                 activeTab === 'board'
                   ? 'bg-indigo-500/10 text-indigo-400 font-semibold'
@@ -86,12 +106,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }`}
               title="Board"
             >
-              <div className="flex items-center gap-3">
-                <LayoutGrid size={20} />
-                {!isCollapsed && <span>Board</span>}
+              <div className="flex items-center gap-3 overflow-hidden">
+                <LayoutGrid size={20} className="shrink-0" />
+                {isExpanded && <span className="whitespace-nowrap">Board</span>}
               </div>
-              {!isCollapsed && (
-                <span className="text-xs bg-slate-800 px-2 py-0.5 rounded-full text-slate-400 font-bold">
+              {isExpanded && (
+                <span className="text-xs bg-slate-800 px-2 py-0.5 rounded-full text-slate-400 font-bold shrink-0">
                   {activeCount}
                 </span>
               )}
@@ -102,7 +122,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               onClick={() => setActiveTab('planner')}
               className={`w-full flex items-center ${
-                isCollapsed ? 'justify-center p-2.5' : 'justify-between px-3 py-2.5'
+                isExpanded ? 'justify-between px-3 py-2.5' : 'justify-center p-2.5'
               } rounded-lg text-sm font-medium transition-all ${
                 activeTab === 'planner'
                   ? 'bg-indigo-500/10 text-indigo-400 font-semibold'
@@ -110,9 +130,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }`}
               title="Daily Planner"
             >
-              <div className="flex items-center gap-3">
-                <Calendar size={20} />
-                {!isCollapsed && <span>Planner</span>}
+              <div className="flex items-center gap-3 overflow-hidden">
+                <Calendar size={20} className="shrink-0" />
+                {isExpanded && <span className="whitespace-nowrap">Planner</span>}
               </div>
             </button>
           </li>
@@ -121,7 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               onClick={() => setActiveTab('analytics')}
               className={`w-full flex items-center ${
-                isCollapsed ? 'justify-center p-2.5' : 'justify-between px-3 py-2.5'
+                isExpanded ? 'justify-between px-3 py-2.5' : 'justify-center p-2.5'
               } rounded-lg text-sm font-medium transition-all ${
                 activeTab === 'analytics'
                   ? 'bg-indigo-500/10 text-indigo-400 font-semibold'
@@ -129,22 +149,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }`}
               title="Analytics"
             >
-              <div className="flex items-center gap-3">
-                <BarChart2 size={20} />
-                {!isCollapsed && <span>Analytics</span>}
+              <div className="flex items-center gap-3 overflow-hidden">
+                <BarChart2 size={20} className="shrink-0" />
+                {isExpanded && <span className="whitespace-nowrap">Analytics</span>}
               </div>
             </button>
           </li>
         </ul>
 
         {/* Archive & Trash Footer Links */}
-        <div className="px-2 mt-auto pt-4 border-t border-slate-800">
+        <div className="px-2 mt-auto pt-4 border-t border-slate-800 overflow-x-hidden">
           <ul className="space-y-1">
             <li>
               <button
                 onClick={() => setActiveTab('archive')}
                 className={`w-full flex items-center ${
-                  isCollapsed ? 'justify-center p-2.5' : 'justify-between px-3 py-2'
+                  isExpanded ? 'justify-between px-3 py-2' : 'justify-center p-2.5'
                 } rounded-lg text-sm font-medium transition-all ${
                   activeTab === 'archive'
                     ? 'bg-indigo-500/10 text-indigo-400 font-semibold'
@@ -152,12 +172,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }`}
                 title="Archive"
               >
-                <div className="flex items-center gap-3">
-                  <Archive size={18} />
-                  {!isCollapsed && <span>Archive</span>}
+                <div className="flex items-center gap-3 overflow-hidden">
+                  <Archive size={18} className="shrink-0" />
+                  {isExpanded && <span className="whitespace-nowrap">Archive</span>}
                 </div>
-                {!isCollapsed && archiveCount > 0 && (
-                  <span className="text-xs bg-slate-800 px-1.5 py-0.5 rounded text-slate-400">
+                {isExpanded && archiveCount > 0 && (
+                  <span className="text-xs bg-slate-800 px-1.5 py-0.5 rounded text-slate-400 shrink-0">
                     {archiveCount}
                   </span>
                 )}
@@ -167,7 +187,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => setActiveTab('trash')}
                 className={`w-full flex items-center ${
-                  isCollapsed ? 'justify-center p-2.5' : 'justify-between px-3 py-2'
+                  isExpanded ? 'justify-between px-3 py-2' : 'justify-center p-2.5'
                 } rounded-lg text-sm font-medium transition-all ${
                   activeTab === 'trash'
                     ? 'bg-indigo-500/10 text-indigo-400 font-semibold'
@@ -175,12 +195,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }`}
                 title="Trash"
               >
-                <div className="flex items-center gap-3">
-                  <Trash2 size={18} />
-                  {!isCollapsed && <span>Trash</span>}
+                <div className="flex items-center gap-3 overflow-hidden">
+                  <Trash2 size={18} className="shrink-0" />
+                  {isExpanded && <span className="whitespace-nowrap">Trash</span>}
                 </div>
-                {!isCollapsed && trashCount > 0 && (
-                  <span className="text-xs bg-slate-800 px-1.5 py-0.5 rounded text-slate-400">
+                {isExpanded && trashCount > 0 && (
+                  <span className="text-xs bg-slate-800 px-1.5 py-0.5 rounded text-slate-400 shrink-0">
                     {trashCount}
                   </span>
                 )}

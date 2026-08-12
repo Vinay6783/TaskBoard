@@ -27,7 +27,10 @@ export default function App() {
   const [columns, setColumns] = useState<Column[]>([]);
   const [schedule, setSchedule] = useState<DailySchedule>({ date: '', slots: [] });
   const [searchQuery, setSearchQuery] = useState('');
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
+  const [isSidebarHovered, setIsSidebarHovered] = useState(false);
+
+  const isSidebarExpanded = isSidebarHovered || !isSidebarCollapsed;
 
   // Modals state
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
@@ -250,6 +253,7 @@ export default function App() {
         trashCount={trashCount}
         isCollapsed={isSidebarCollapsed}
         setIsCollapsed={setIsSidebarCollapsed}
+        onHoverChange={setIsSidebarHovered}
       />
 
       {/* Header Bar */}
@@ -262,14 +266,16 @@ export default function App() {
         onOpenHelp={() => setIsHelpOpen(true)}
         onNewTask={() => handleOpenTaskModal()}
         taskCount={activeCount}
-        isCollapsed={isSidebarCollapsed}
+        isCollapsed={!isSidebarExpanded}
         setIsCollapsed={setIsSidebarCollapsed}
       />
 
       {/* Main Canvas Area */}
       <main
         className={`w-full ${
-          isSidebarCollapsed ? 'md:ml-16 md:w-[calc(100%-64px)]' : 'md:ml-64 md:w-[calc(100%-256px)]'
+          isSidebarExpanded
+            ? 'md:ml-64 md:w-[calc(100%-256px)]'
+            : 'md:ml-16 md:w-[calc(100%-64px)]'
         } pt-20 md:pt-24 p-4 md:p-8 flex-1 overflow-y-auto transition-all duration-300 ease-in-out`}
       >
         {activeTab === 'board' && (
