@@ -1,0 +1,6 @@
+{
+  "name": "TaskBoard",
+  "description": "Personal Kanban task manager, daily planner, and consistency analytics dashboard with tactile journalist aesthetic.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
