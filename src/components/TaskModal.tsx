@@ -102,32 +102,32 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   };
 
   const priorityOptions: { value: Priority; label: string; colorClass: string }[] = [
-    { value: 'urgent', label: 'Urgent', colorClass: 'bg-[#ffdbca] text-[#311302] border-[#f4ba9c]' },
-    { value: 'high', label: 'High', colorClass: 'bg-[#e0e5cc] text-[#191d0e] border-[#c4c9b1]' },
-    { value: 'medium', label: 'Medium', colorClass: 'bg-[#efeeea] text-[#1b1c1a] border-[#c4c7c7]' },
-    { value: 'low', label: 'Low', colorClass: 'bg-[#faf9f5] text-[#747878] border-[#c4c7c7]' },
+    { value: 'urgent', label: 'Urgent', colorClass: 'bg-amber-100 text-amber-800 border-amber-300' },
+    { value: 'high', label: 'High', colorClass: 'bg-rose-100 text-rose-700 border-rose-300' },
+    { value: 'medium', label: 'Medium', colorClass: 'bg-blue-100 text-blue-700 border-blue-300' },
+    { value: 'low', label: 'Low', colorClass: 'bg-slate-100 text-slate-700 border-slate-300' },
   ];
 
   const categoryOptions = ['Deep Work', 'Admin & Ops', 'Planning', 'Research', 'Writing'];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#181919]/40 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-[#ffffff] w-full max-w-2xl rounded-lg ink-border paper-shadow max-h-[90vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
+      <div className="bg-white w-full max-w-2xl rounded-2xl border border-slate-200 shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
         {/* Modal Header */}
-        <div className="flex justify-between items-center p-6 border-b border-[#c4c7c7]/30 bg-[#faf9f5]">
+        <div className="flex justify-between items-center px-6 py-4 border-b border-slate-100 bg-slate-50">
           <div>
-            <h2 className="text-2xl font-serif font-semibold text-[#181919]">
-              {initialTask ? 'Edit Task Slip' : 'New Task Slip'}
+            <h2 className="text-lg font-bold text-slate-900">
+              {initialTask ? 'Edit Task' : 'New Task'}
             </h2>
-            <p className="text-xs text-[#444748] font-sans mt-0.5">
-              Refine parameters and assign focused intent.
+            <p className="text-xs text-slate-500 mt-0.5">
+              Refine task parameters and assign focused priority.
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded hover:bg-[#e9e8e4] text-[#747878] hover:text-[#181919] transition-colors"
+            className="p-1 rounded-lg hover:bg-slate-200 text-slate-400 hover:text-slate-700 transition-colors"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
@@ -317,7 +317,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
           </div>
 
           {/* Submit Footer */}
-          <div className="pt-4 border-t border-[#c4c7c7]/30 flex flex-wrap justify-between items-center gap-3">
+          <div className="pt-4 border-t border-slate-100 flex flex-wrap justify-between items-center gap-3">
             <div className="flex gap-2">
               {initialTask && onArchive && (
                 <button
@@ -326,7 +326,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     onArchive(initialTask.id);
                     onClose();
                   }}
-                  className="px-3 py-2 rounded text-xs font-medium text-[#444748] hover:bg-[#efeeea] flex items-center gap-1.5 border border-[#c4c7c7]"
+                  className="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 flex items-center gap-1.5 border border-slate-200 transition-colors"
                 >
                   <Archive size={14} /> Archive
                 </button>
@@ -338,7 +338,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     onDelete(initialTask.id);
                     onClose();
                   }}
-                  className="px-3 py-2 rounded text-xs font-medium text-[#ba1a1a] hover:bg-[#ffdad6]/40 flex items-center gap-1.5 border border-[#ffdad6]"
+                  className="px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-1.5 border border-rose-200 transition-colors"
                 >
                   <Trash2 size={14} /> Move to Trash
                 </button>
@@ -349,15 +349,15 @@ export const TaskModal: React.FC<TaskModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded text-xs font-semibold text-[#444748] hover:bg-[#efeeea] transition-colors"
+                className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded bg-[#2d2d2d] text-[#ffffff] text-xs font-semibold hover:bg-[#181919] transition-colors paper-shadow"
+                className="px-5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition-colors shadow-xs"
               >
-                {initialTask ? 'Save Changes' : 'Create Slip'}
+                {initialTask ? 'Save Changes' : 'Create Task'}
               </button>
             </div>
           </div>

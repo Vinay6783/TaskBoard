@@ -18,21 +18,21 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({
   return (
     <div className="space-y-6 pb-12">
       <div>
-        <h1 className="text-3xl font-serif font-medium text-[#181919] tracking-tight">
+        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
           Archived Tasks
         </h1>
-        <p className="text-sm font-sans text-[#444748] mt-0.5">
-          Historical record of completed intentions and retired focus slips.
+        <p className="text-xs text-slate-500 mt-1">
+          Historical record of completed intentions and retired task slips.
         </p>
       </div>
 
       {archivedTasks.length === 0 ? (
-        <div className="bg-[#ffffff] rounded-lg p-12 ink-border paper-shadow text-center space-y-3">
-          <Archive size={40} className="mx-auto text-[#747878]" />
-          <h3 className="font-serif font-semibold text-lg text-[#181919]">
+        <div className="bg-white rounded-xl p-12 border border-slate-200 shadow-xs text-center space-y-3">
+          <Archive size={36} className="mx-auto text-slate-400" />
+          <h3 className="font-bold text-base text-slate-900">
             Archive is empty
           </h3>
-          <p className="text-xs text-[#444748] max-w-sm mx-auto">
+          <p className="text-xs text-slate-500 max-w-sm mx-auto">
             When you complete or retire tasks, archive them to keep your active board clean while preserving historical logs.
           </p>
         </div>

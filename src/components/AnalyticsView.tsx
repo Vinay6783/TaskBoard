@@ -34,13 +34,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   const summaryToDisplay = customSummary || metrics.summaryText;
 
   return (
-    <div className="space-y-8 pb-12 animate-in fade-in duration-200">
+    <div className="space-y-6 pb-12 animate-in fade-in duration-200">
       {/* Title & Description */}
-      <div className="mb-8">
-        <h1 className="text-4xl md:text-5xl font-serif font-medium text-[#181919] mb-2 tracking-tight">
+      <div className="mb-6">
+        <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight mb-1">
           Consistency Report
         </h1>
-        <p className="text-lg font-sans text-[#444748] max-w-2xl leading-relaxed">
+        <p className="text-xs md:text-sm text-slate-500 max-w-2xl leading-relaxed">
           A detailed analysis of your focused efforts and sustained momentum over the past thirty days.
         </p>
       </div>
@@ -50,56 +50,50 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         {/* Key Metrics Column (Left 4 Cols) */}
         <div className="md:col-span-4 flex flex-col gap-6">
           {/* Consistency Score Card */}
-          <div className="bg-[#ffffff] rounded-lg p-6 ink-border paper-shadow flex flex-col justify-between h-48 relative overflow-hidden">
+          <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between h-48 relative overflow-hidden">
             <div className="z-10">
-              <h2 className="text-2xl font-serif font-medium text-[#181919] mb-1">
-                Consistency Score
-              </h2>
-              <p className="text-xs font-semibold text-[#444748] uppercase tracking-wider font-sans">
-                Last 30 Days
-              </p>
+              <div className="flex justify-between items-end mb-1">
+                <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                  Consistency Score
+                </h2>
+                <span className="text-xl font-bold text-emerald-600">{metrics.score}%</span>
+              </div>
+              <p className="text-xs text-slate-500 font-medium">Last 30 Days</p>
             </div>
 
             <div className="z-10 flex items-end justify-between">
-              <span className="text-5xl font-serif font-medium text-[#181919]">
+              <span className="text-4xl font-extrabold text-slate-900">
                 {metrics.score}%
               </span>
-              <span className="text-xs font-semibold text-[#5c614d] bg-[#e0e5cc] px-2.5 py-1 rounded font-sans">
+              <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md">
                 {metrics.percentile}
               </span>
             </div>
 
-            {/* Decorative Donut Circle Outline */}
+            {/* Decorative Outline */}
             <div className="absolute -bottom-10 -right-10 opacity-5 pointer-events-none">
-              <div className="w-40 h-40 rounded-full border-[18px] border-[#181919]"></div>
+              <div className="w-40 h-40 rounded-full border-[18px] border-slate-900"></div>
             </div>
           </div>
 
-          {/* Current Streak Card */}
-          <div className="bg-[#ffffff] rounded-lg p-6 ink-border paper-shadow flex flex-col justify-between h-48">
+          {/* Current Streak Dark Card */}
+          <div className="bg-slate-900 rounded-xl p-6 text-white shadow-lg flex flex-col justify-between h-48">
+            <div className="flex items-center gap-2 mb-2">
+              <Zap className="w-4 h-4 text-amber-400 fill-amber-400" />
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Current Streak</span>
+            </div>
             <div>
-              <h2 className="text-2xl font-serif font-medium text-[#181919] mb-1">
-                Current Streak
-              </h2>
-              <p className="text-xs font-semibold text-[#444748] uppercase tracking-wider font-sans">
-                Consecutive Days
-              </p>
+              <div className="text-4xl font-extrabold text-white">{metrics.streakDays} Days</div>
+              <p className="text-[10px] text-slate-400 mt-1 uppercase font-semibold">Next milestone in 2 days</p>
             </div>
 
-            <div className="flex items-end justify-between">
-              <span className="text-5xl font-serif font-medium text-[#181919]">
-                {metrics.streakDays}
-                <span className="text-xl font-serif text-[#444748] ml-1.5">days</span>
-              </span>
-
-              {/* Visual representation of streak bars */}
-              <div className="flex items-end gap-1">
-                <div className="w-2 h-6 bg-[#181919] rounded-xs"></div>
-                <div className="w-2 h-8 bg-[#181919] rounded-xs"></div>
-                <div className="w-2 h-10 bg-[#181919] rounded-xs"></div>
-                <div className="w-2 h-12 bg-[#181919] rounded-xs"></div>
-                <div className="w-2 h-14 bg-[#181919] rounded-xs"></div>
-              </div>
+            <div className="flex items-end gap-1.5 mt-2">
+              <div className="h-1.5 flex-1 bg-emerald-500 rounded-full"></div>
+              <div className="h-1.5 flex-1 bg-emerald-500 rounded-full"></div>
+              <div className="h-1.5 flex-1 bg-emerald-500 rounded-full"></div>
+              <div className="h-1.5 flex-1 bg-emerald-500 rounded-full"></div>
+              <div className="h-1.5 flex-1 bg-slate-700 rounded-full"></div>
+              <div className="h-1.5 flex-1 bg-slate-700 rounded-full"></div>
             </div>
           </div>
         </div>
@@ -107,13 +101,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         {/* Charts & Distribution Column (Right 8 Cols) */}
         <div className="md:col-span-8 flex flex-col gap-6">
           {/* Completion Trend Card */}
-          <div className="bg-[#ffffff] rounded-lg p-6 ink-border paper-shadow flex flex-col justify-between min-h-[260px]">
+          <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between min-h-[260px]">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-serif font-medium text-[#181919]">
+              <h2 className="text-sm font-bold text-slate-700 uppercase tracking-widest">
                 Completion Trend
               </h2>
               <div className="relative">
-                <button className="text-xs font-semibold text-[#444748] hover:text-[#181919] transition-colors flex items-center gap-1 bg-[#efeeea] px-2.5 py-1 rounded ink-border">
+                <button className="text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
                   <span>{selectedTimeframe}</span>
                   <ChevronDown size={14} />
                 </button>
@@ -121,15 +115,17 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             </div>
 
             {/* CSS Bar Chart */}
-            <div className="h-36 flex items-end justify-between gap-3 px-2 border-b border-[#c4c7c7]/30 pb-2">
+            <div className="h-36 flex items-end justify-between gap-3 px-2 border-b border-slate-100 pb-2">
               {metrics.weeklyTrend.map((item, idx) => (
                 <div
                   key={idx}
-                  className="w-full bg-[#181919] hover:bg-[#2d2d2d] rounded-t-xs transition-all relative group cursor-pointer"
+                  className={`w-full ${
+                    idx === metrics.weeklyTrend.length - 1 ? 'bg-emerald-500' : 'bg-indigo-500 hover:bg-indigo-600'
+                  } rounded-t-md transition-all relative group cursor-pointer`}
                   style={{ height: `${item.value}%` }}
                 >
                   {/* Tooltip on hover */}
-                  <div className="hidden group-hover:block absolute -top-8 left-1/2 -translate-x-1/2 text-[10px] font-bold bg-[#181919] text-white px-1.5 py-0.5 rounded shadow z-20 whitespace-nowrap">
+                  <div className="hidden group-hover:block absolute -top-8 left-1/2 -translate-x-1/2 text-[10px] font-bold bg-slate-900 text-white px-2 py-0.5 rounded shadow z-20 whitespace-nowrap">
                     {item.value}% completed
                   </div>
                 </div>
@@ -137,7 +133,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             </div>
 
             {/* Axis Labels */}
-            <div className="flex justify-between mt-2 text-xs font-semibold text-[#444748] px-2 font-sans">
+            <div className="flex justify-between mt-3 text-xs font-semibold text-slate-500 px-2">
               {metrics.weeklyTrend.map((item, idx) => (
                 <span key={idx} className="w-full text-center">
                   {item.day}
@@ -149,20 +145,20 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           {/* Bottom Row: Focus Distribution & Narrative Summary */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Focus Distribution */}
-            <div className="bg-[#ffffff] rounded-lg p-6 ink-border paper-shadow">
-              <h2 className="text-2xl font-serif font-medium text-[#181919] mb-4">
+            <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-xs">
+              <h2 className="text-sm font-bold text-slate-700 uppercase tracking-widest mb-4">
                 Focus Distribution
               </h2>
               <div className="space-y-4">
                 {metrics.focusDistribution.map((item, idx) => (
                   <div key={idx}>
-                    <div className="flex justify-between text-xs font-semibold text-[#181919] mb-1 font-sans">
+                    <div className="flex justify-between text-xs font-semibold text-slate-700 mb-1">
                       <span>{item.category}</span>
-                      <span>{item.percentage}%</span>
+                      <span className="text-slate-900 font-bold">{item.percentage}%</span>
                     </div>
-                    <div className="w-full h-2 bg-[#efeeea] rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                       <div
-                        className={`h-full ${item.colorClass || 'bg-[#181919]'}`}
+                        className="h-full bg-indigo-500 rounded-full"
                         style={{ width: `${item.percentage}%` }}
                       ></div>
                     </div>
@@ -172,33 +168,31 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             </div>
 
             {/* Weekly Summary Narrative */}
-            <div className="bg-[#f4f4f0] rounded-lg p-6 ink-border paper-shadow relative overflow-hidden flex flex-col justify-between">
-              <div className="absolute top-0 right-0 w-16 h-16 bg-[#e3e2df] rounded-bl-full opacity-30 pointer-events-none"></div>
-
+            <div className="bg-slate-50 rounded-xl p-6 border border-slate-200 shadow-xs relative overflow-hidden flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-2xl font-serif font-medium text-[#181919]">
+                  <h2 className="text-sm font-bold text-slate-700 uppercase tracking-widest">
                     Weekly Summary
                   </h2>
                   <button
                     onClick={handleGenerateSummary}
                     disabled={isAiGenerating}
-                    className="text-xs text-[#5c614d] hover:text-[#181919] font-medium flex items-center gap-1 bg-[#e0e5cc]/50 px-2 py-0.5 rounded border border-[#c4c9b1] transition-colors"
+                    className="text-xs text-indigo-700 hover:text-indigo-900 font-bold flex items-center gap-1 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-100 transition-colors shadow-2xs"
                     title="Generate insights summary"
                   >
-                    <Sparkles size={12} className={isAiGenerating ? 'animate-spin' : ''} />
+                    <Sparkles size={13} className={isAiGenerating ? 'animate-spin' : ''} />
                     <span>{isAiGenerating ? 'Analyzing...' : 'Refresh AI'}</span>
                   </button>
                 </div>
 
-                <p className="text-sm font-sans text-[#444748] leading-relaxed">
+                <p className="text-xs text-slate-600 leading-relaxed font-medium">
                   {summaryToDisplay}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[#c4c7c7]/20 flex items-center justify-between text-[11px] text-[#747878]">
+              <div className="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-400">
                 <span>Updated today at 11:00 AM</span>
-                <span className="font-semibold text-[#181919]">Tactile Analytics Engine</span>
+                <span className="font-semibold text-slate-600">AI Intelligence Engine</span>
               </div>
             </div>
           </div>

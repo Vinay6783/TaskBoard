@@ -21,10 +21,10 @@ export const TrashView: React.FC<TrashViewProps> = ({
     <div className="space-y-6 pb-12">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-serif font-medium text-[#181919] tracking-tight">
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
             Trash
           </h1>
-          <p className="text-sm font-sans text-[#444748] mt-0.5">
+          <p className="text-xs text-slate-500 mt-1">
             Discarded task slips. Permanently delete or restore items as needed.
           </p>
         </div>
@@ -32,7 +32,7 @@ export const TrashView: React.FC<TrashViewProps> = ({
         {trashedTasks.length > 0 && (
           <button
             onClick={onEmptyTrash}
-            className="px-3.5 py-1.5 rounded bg-[#ba1a1a] text-white text-xs font-semibold hover:bg-[#93000a] transition-colors flex items-center gap-1.5 paper-shadow"
+            className="px-3.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition-colors flex items-center gap-1.5 shadow-xs"
           >
             <Trash2 size={14} /> Empty Trash
           </button>
@@ -40,9 +40,9 @@ export const TrashView: React.FC<TrashViewProps> = ({
       </div>
 
       {trashedTasks.length === 0 ? (
-        <div className="bg-[#ffffff] rounded-lg p-12 ink-border paper-shadow text-center space-y-3">
-          <Trash2 size={40} className="mx-auto text-[#747878]" />
-          <h3 className="font-serif font-semibold text-lg text-[#181919]">
+        <div className="bg-white rounded-xl p-12 border border-slate-200 shadow-xs text-center space-y-3">
+          <Trash2 size={36} className="mx-auto text-slate-400" />
+          <h3 className="font-bold text-base text-slate-900">
             Trash is empty
           </h3>
           <p className="text-xs text-[#444748] max-w-sm mx-auto">

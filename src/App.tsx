@@ -27,6 +27,7 @@ export default function App() {
   const [columns, setColumns] = useState<Column[]>([]);
   const [schedule, setSchedule] = useState<DailySchedule>({ date: '', slots: [] });
   const [searchQuery, setSearchQuery] = useState('');
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   // Modals state
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
@@ -238,7 +239,7 @@ export default function App() {
   const metrics = computeMetrics(tasks, schedule);
 
   return (
-    <div className="min-h-screen bg-[#faf9f5] text-[#1b1c1a] antialiased flex flex-col font-sans">
+    <div className="min-h-screen bg-slate-100 text-slate-900 antialiased flex flex-col font-sans">
       {/* Sidebar Navigation */}
       <Sidebar
         activeTab={activeTab}
@@ -247,6 +248,8 @@ export default function App() {
         activeCount={activeCount}
         archiveCount={archiveCount}
         trashCount={trashCount}
+        isCollapsed={isSidebarCollapsed}
+        setIsCollapsed={setIsSidebarCollapsed}
       />
 
       {/* Header Bar */}
@@ -257,11 +260,18 @@ export default function App() {
         setSearchQuery={setSearchQuery}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenHelp={() => setIsHelpOpen(true)}
+        onNewTask={() => handleOpenTaskModal()}
         taskCount={activeCount}
+        isCollapsed={isSidebarCollapsed}
+        setIsCollapsed={setIsSidebarCollapsed}
       />
 
       {/* Main Canvas Area */}
-      <main className="w-full md:ml-64 md:w-[calc(100%-256px)] pt-20 p-4 md:p-10 md:px-10 flex-1 overflow-y-auto">
+      <main
+        className={`w-full ${
+          isSidebarCollapsed ? 'md:ml-16 md:w-[calc(100%-64px)]' : 'md:ml-64 md:w-[calc(100%-256px)]'
+        } pt-20 md:pt-24 p-4 md:p-8 flex-1 overflow-y-auto transition-all duration-300 ease-in-out`}
+      >
         {activeTab === 'board' && (
           <KanbanView
             tasks={tasks}

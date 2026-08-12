@@ -36,18 +36,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#181919]/40 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-[#ffffff] w-full max-w-md rounded-lg ink-border paper-shadow flex flex-col overflow-hidden">
-        <div className="flex justify-between items-center p-5 border-b border-[#c4c7c7]/30 bg-[#faf9f5]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
+      <div className="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+        <div className="flex justify-between items-center px-5 py-4 border-b border-slate-100 bg-slate-50">
           <div className="flex items-center gap-2">
-            <Settings size={18} className="text-[#181919]" />
-            <h3 className="text-xl font-serif font-semibold text-[#181919]">
-              Settings & Persistence
+            <Settings size={18} className="text-slate-800" />
+            <h3 className="text-base font-bold text-slate-900">
+              Settings & Data Backup
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded hover:bg-[#e9e8e4] text-[#747878] hover:text-[#181919]"
+            className="p-1 rounded-lg hover:bg-slate-200 text-slate-400 hover:text-slate-700 transition-colors"
           >
             <X size={18} />
           </button>

@@ -2,37 +2,30 @@
 
 @layer base {
   body {
-    font-family: 'Libre Franklin', sans-serif;
-    background-color: #faf9f5;
-    color: #1b1c1a;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #f1f5f9;
+    color: #0f172a;
   }
 
-  h1, h2, h3, .font-serif, .font-display {
-    font-family: 'EB Garamond', Georgia, serif;
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
   }
-}
-
-.font-serif {
-  font-family: 'EB Garamond', Georgia, serif;
 }
 
 .font-sans {
-  font-family: 'Libre Franklin', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
 }
 
-.ink-border {
-  border: 1px solid rgba(45, 45, 45, 0.12);
+/* Professional Polish theme utility classes */
+.card-border {
+  border: 1px solid #e2e8f0;
 }
 
-.paper-shadow {
-  box-shadow: 0px 4px 12px rgba(45, 45, 45, 0.05);
+.card-shadow {
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05);
 }
 
-.notebook-line {
-  border-bottom: 1px dashed rgba(45, 45, 45, 0.15);
-}
-
-/* Custom scrollbars for Kanban columns */
+/* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -41,10 +34,10 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(45, 45, 45, 0.18);
-  border-radius: 3px;
+  background: #cbd5e1;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(45, 45, 45, 0.35);
+  background: #94a3b8;
 }
 

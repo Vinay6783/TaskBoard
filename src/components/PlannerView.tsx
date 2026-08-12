@@ -79,32 +79,32 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
   const completionPercentage = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-6 pb-12">
       {/* Header Banner */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-serif font-medium text-[#181919] tracking-tight">
-            Daily Planner
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+            Daily Planner & Time-Blocking
           </h1>
-          <p className="text-sm font-sans text-[#444748] mt-0.5">
-            Digital time blocking agenda for intent-driven task allocation.
+          <p className="text-xs text-slate-500 mt-1">
+            Digital time blocking agenda for intent-driven focus and schedule management.
           </p>
         </div>
 
         {/* Date Selector */}
-        <div className="flex items-center gap-2 bg-[#ffffff] px-3 py-1.5 rounded-lg ink-border paper-shadow">
+        <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-xs">
           <button
             onClick={() => {
               const d = new Date(selectedDate);
               d.setDate(d.getDate() - 1);
               setSelectedDate(d.toISOString().split('T')[0]);
             }}
-            className="p-1 rounded hover:bg-[#efeeea] text-[#444748] hover:text-[#181919]"
+            className="p-1 rounded hover:bg-slate-100 text-slate-600 transition-colors"
           >
             <ChevronLeft size={16} />
           </button>
-          <div className="flex items-center gap-1.5 text-sm font-semibold text-[#181919]">
-            <Calendar size={15} />
+          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+            <Calendar size={14} className="text-indigo-600" />
             <span>{selectedDate}</span>
           </div>
           <button
@@ -113,7 +113,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
               d.setDate(d.getDate() + 1);
               setSelectedDate(d.toISOString().split('T')[0]);
             }}
-            className="p-1 rounded hover:bg-[#efeeea] text-[#444748] hover:text-[#181919]"
+            className="p-1 rounded hover:bg-slate-100 text-slate-600 transition-colors"
           >
             <ChevronRight size={16} />
           </button>

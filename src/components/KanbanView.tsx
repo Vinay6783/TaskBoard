@@ -53,14 +53,14 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
   const getPriorityBadge = (priority: Priority) => {
     switch (priority) {
       case 'urgent':
-        return <span className="text-[10px] uppercase tracking-wider font-semibold bg-[#ffdbca] text-[#311302] px-2 py-0.5 rounded border border-[#f4ba9c]">Urgent</span>;
+        return <span className="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded uppercase">Urgent</span>;
       case 'high':
-        return <span className="text-[10px] uppercase tracking-wider font-semibold bg-[#e0e5cc] text-[#191d0e] px-2 py-0.5 rounded border border-[#c4c9b1]">High</span>;
+        return <span className="px-2 py-0.5 bg-rose-100 text-rose-700 text-[10px] font-bold rounded uppercase">High</span>;
       case 'medium':
-        return <span className="text-[10px] uppercase tracking-wider font-semibold bg-[#efeeea] text-[#1b1c1a] px-2 py-0.5 rounded border border-[#c4c7c7]">Medium</span>;
+        return <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-[10px] font-bold rounded uppercase">Medium</span>;
       case 'low':
       default:
-        return <span className="text-[10px] uppercase tracking-wider font-semibold bg-[#faf9f5] text-[#747878] px-2 py-0.5 rounded border border-[#c4c7c7]">Low</span>;
+        return <span className="px-2 py-0.5 bg-slate-100 text-slate-700 text-[10px] font-bold rounded uppercase">Low</span>;
     }
   };
 
@@ -104,27 +104,27 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-6rem)]">
+    <div className="flex flex-col h-[calc(100vh-7rem)] space-y-6">
       {/* Board Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-serif font-medium text-[#181919] tracking-tight">
-            Personal Board
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+            TaskBoard Workspace
           </h1>
-          <p className="text-sm font-sans text-[#444748] mt-0.5">
-            Visual stages with high-contrast tactile organization and intent tracking.
+          <p className="text-xs text-slate-500 mt-1">
+            Manage your high-priority projects and tasks in structured visual columns.
           </p>
         </div>
 
         {/* Filters and Add Column */}
         <div className="flex flex-wrap items-center gap-3">
           {/* Category Filter */}
-          <div className="flex items-center gap-1.5 text-xs bg-[#ffffff] px-2.5 py-1.5 rounded ink-border">
-            <Filter size={13} className="text-[#747878]" />
+          <div className="flex items-center gap-2 text-xs bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-xs">
+            <Filter size={14} className="text-slate-400" />
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="bg-transparent text-xs font-medium text-[#1b1c1a] focus:outline-none"
+              className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none"
             >
               <option value="all">All Categories</option>
               {categories.map((cat) => (
@@ -136,11 +136,11 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
           </div>
 
           {/* Priority Filter */}
-          <div className="flex items-center gap-1.5 text-xs bg-[#ffffff] px-2.5 py-1.5 rounded ink-border">
+          <div className="flex items-center gap-2 text-xs bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-xs">
             <select
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
-              className="bg-transparent text-xs font-medium text-[#1b1c1a] focus:outline-none"
+              className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none"
             >
               <option value="all">All Priorities</option>
               <option value="urgent">Urgent</option>
@@ -152,25 +152,25 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
 
           {/* Add Column Button / Form */}
           {showAddColumnInput ? (
-            <form onSubmit={handleCreateColumn} className="flex items-center gap-1.5">
+            <form onSubmit={handleCreateColumn} className="flex items-center gap-2">
               <input
                 type="text"
                 placeholder="Stage name..."
                 autoFocus
                 value={newColumnTitle}
                 onChange={(e) => setNewColumnTitle(e.target.value)}
-                className="text-xs bg-[#ffffff] px-2.5 py-1.5 rounded ink-border text-[#181919] focus:outline-none"
+                className="text-xs bg-white px-3 py-1.5 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
               <button
                 type="submit"
-                className="px-2.5 py-1.5 bg-[#181919] text-white rounded text-xs font-semibold hover:bg-[#2d2d2d]"
+                className="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 shadow-xs"
               >
                 Add
               </button>
               <button
                 type="button"
                 onClick={() => setShowAddColumnInput(false)}
-                className="px-2 py-1.5 text-xs text-[#747878] hover:text-[#181919]"
+                className="px-2 py-1.5 text-xs text-slate-500 hover:text-slate-900"
               >
                 Cancel
               </button>
@@ -178,16 +178,16 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
           ) : (
             <button
               onClick={() => setShowAddColumnInput(true)}
-              className="text-xs font-semibold px-3 py-1.5 rounded bg-[#efeeea] text-[#181919] hover:bg-[#e9e8e4] transition-colors flex items-center gap-1.5 ink-border"
+              className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1.5 border border-slate-200 shadow-xs"
             >
-              <Plus size={14} /> New Column
+              <Plus size={14} /> Add Column
             </button>
           )}
         </div>
       </div>
 
-      {/* Columns Container (Horizontal Drag & Scroll) */}
-      <div className="flex-1 overflow-x-auto pb-4 -mx-4 px-4 flex gap-6 items-start scrollbar-thin">
+      {/* Columns Container */}
+      <div className="flex-1 overflow-x-auto pb-4 -mx-2 px-2 flex gap-6 items-start">
         {columns.map((column) => {
           const colTasks = filteredTasks.filter((t) => t.columnId === column.id);
           const isTarget = dragOverColumnId === column.id;
@@ -198,31 +198,26 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
               onDragOver={(e) => handleDragOver(e, column.id)}
               onDragLeave={() => handleDragLeave(column.id)}
               onDrop={(e) => handleDrop(e, column.id)}
-              className={`w-80 shrink-0 bg-[#f4f4f0] rounded-lg border transition-all duration-150 flex flex-col max-h-full ${
-                isTarget
-                  ? 'border-[#181919] ring-2 ring-[#181919]/10 bg-[#e9e8e4]'
-                  : 'border-[#c4c7c7]/40'
+              className={`w-80 shrink-0 flex flex-col gap-3 transition-all duration-150 ${
+                isTarget ? 'opacity-90' : ''
               }`}
             >
               {/* Column Header */}
-              <div className="p-4 border-b border-[#c4c7c7]/30 flex items-center justify-between bg-[#f4f4f0] rounded-t-lg">
-                <div className="flex items-center gap-2.5">
+              <div className="flex items-center justify-between px-1">
+                <div className="flex items-center gap-2">
                   <div
                     className="w-2.5 h-2.5 rounded-full"
-                    style={{ backgroundColor: column.color || '#181919' }}
+                    style={{ backgroundColor: column.color || '#6366f1' }}
                   ></div>
-                  <h3 className="font-serif font-semibold text-lg text-[#181919]">
-                    {column.title}
+                  <h3 className="font-bold text-slate-500 uppercase text-xs tracking-widest">
+                    {column.title} ({colTasks.length})
                   </h3>
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#e3e2df] text-[#444748]">
-                    {colTasks.length}
-                  </span>
                 </div>
 
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => onOpenTaskModal(undefined, column.id)}
-                    className="p-1 rounded hover:bg-[#e3e2df] text-[#747878] hover:text-[#181919]"
+                    className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-700 transition-colors"
                     title="Add Task to Stage"
                   >
                     <Plus size={16} />
@@ -230,7 +225,7 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
                   {columns.length > 1 && (
                     <button
                       onClick={() => onDeleteColumn(column.id)}
-                      className="p-1 rounded hover:bg-[#ffdad6] text-[#747878] hover:text-[#ba1a1a]"
+                      className="p-1 rounded hover:bg-rose-100 text-slate-400 hover:text-rose-600 transition-colors"
                       title="Delete Stage"
                     >
                       <Trash2 size={14} />
@@ -240,10 +235,12 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
               </div>
 
               {/* Cards List */}
-              <div className="p-3 flex-1 overflow-y-auto space-y-3 min-h-[120px]">
+              <div className="flex flex-col gap-3 min-h-[160px] p-1">
                 {colTasks.length === 0 ? (
-                  <div className="h-28 border border-dashed border-[#c4c7c7] rounded flex items-center justify-center text-xs text-[#747878] font-sans">
-                    Drop task here or click +
+                  <div className="h-32 border-2 border-dashed border-slate-200 rounded-xl flex items-center justify-center">
+                    <span className="text-slate-400 text-xs font-medium uppercase tracking-wider">
+                      Drop cards here
+                    </span>
                   </div>
                 ) : (
                   colTasks.map((task) => {
@@ -255,56 +252,54 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
                         key={task.id}
                         draggable
                         onDragStart={(e) => handleDragStart(e, task.id)}
-                        className="bg-[#ffffff] rounded-lg p-4 ink-border paper-shadow hover:border-[#181919]/40 cursor-grab active:cursor-grabbing transition-all group hover:-translate-y-0.5 relative"
+                        className={`bg-white p-4 rounded-xl shadow-xs border border-slate-200 flex flex-col gap-2.5 hover:shadow-sm transition-all group cursor-grab active:cursor-grabbing ${
+                          task.columnId === 'in-progress' ? 'border-l-4 border-l-indigo-500' : ''
+                        }`}
                       >
-                        {/* Priority & Category Header */}
-                        <div className="flex items-center justify-between gap-2 mb-2">
+                        {/* Header: Badge & Date */}
+                        <div className="flex justify-between items-start">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             {getPriorityBadge(task.priority)}
-                            <span className="text-[10px] font-semibold bg-[#f4f4f0] text-[#444748] px-2 py-0.5 rounded border border-[#c4c7c7]/50">
+                            <span className="text-[10px] text-slate-500 font-semibold bg-slate-100 px-1.5 py-0.5 rounded">
                               {task.category}
                             </span>
                           </div>
-
-                          {/* Quick Edit button */}
-                          <button
-                            onClick={() => onOpenTaskModal(task)}
-                            className="text-[#747878] hover:text-[#181919] p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                            title="Edit task"
-                          >
-                            <Edit3 size={14} />
-                          </button>
+                          {task.dueDate && (
+                            <span className="text-[10px] text-slate-400 font-medium italic">
+                              {task.dueDate}
+                            </span>
+                          )}
                         </div>
 
-                        {/* Title */}
+                        {/* Task Title */}
                         <h4
                           onClick={() => onOpenTaskModal(task)}
-                          className="font-serif font-semibold text-base text-[#181919] leading-tight mb-2 cursor-pointer hover:underline"
+                          className="text-sm font-bold text-slate-900 cursor-pointer hover:text-indigo-600 transition-colors"
                         >
                           {task.title}
                         </h4>
 
-                        {/* Description Preview */}
+                        {/* Task Description */}
                         {task.description && (
-                          <p className="text-xs text-[#444748] line-clamp-2 mb-3 leading-relaxed font-sans">
+                          <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
                             {task.description}
                           </p>
                         )}
 
-                        {/* Checklist progress bar */}
+                        {/* Checklist Progress */}
                         {totalChecklistCount > 0 && (
-                          <div className="mb-3 bg-[#f4f4f0] p-2 rounded ink-border">
-                            <div className="flex justify-between items-center text-[10px] font-semibold text-[#444748] mb-1">
+                          <div className="mt-1">
+                            <div className="flex items-center justify-between text-[10px] text-slate-400 font-medium mb-1">
                               <span className="flex items-center gap-1">
-                                <CheckSquare size={12} /> Checklist
+                                <CheckSquare size={12} /> Progress
                               </span>
                               <span>
                                 {completedChecklistCount}/{totalChecklistCount}
                               </span>
                             </div>
-                            <div className="w-full h-1.5 bg-[#e3e2df] rounded-full overflow-hidden">
+                            <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
                               <div
-                                className="h-full bg-[#181919] transition-all duration-300"
+                                className="h-full bg-indigo-500 transition-all duration-300"
                                 style={{
                                   width: `${(completedChecklistCount / totalChecklistCount) * 100}%`,
                                 }}
@@ -313,48 +308,27 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
                           </div>
                         )}
 
-                        {/* Card Footer: Due Date & Move options */}
-                        <div className="flex items-center justify-between text-[11px] text-[#747878] pt-2 border-t border-[#c4c7c7]/20">
-                          {task.dueDate ? (
-                            <div className="flex items-center gap-1 text-[#444748] font-medium">
-                              <Calendar size={12} />
-                              <span>{task.dueDate}</span>
-                            </div>
-                          ) : (
-                            <span className="text-[10px] italic">No due date</span>
-                          )}
+                        {/* Card Footer */}
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 mt-1">
+                          <div className="flex items-center gap-1 text-slate-400 text-[10px]">
+                            <div className="w-1.5 h-1.5 rounded-full bg-indigo-500"></div>
+                            <span>{task.category}</span>
+                          </div>
 
-                          {/* Quick move dropdown or actions */}
                           <div className="flex items-center gap-1">
-                            {columns.map((targetCol) => {
-                              if (targetCol.id === column.id) return null;
-                              return (
-                                <button
-                                  key={targetCol.id}
-                                  onClick={() => onMoveTask(task.id, targetCol.id)}
-                                  className="px-1.5 py-0.5 rounded bg-[#f4f4f0] hover:bg-[#e3e2df] text-[10px] font-medium text-[#181919] ink-border"
-                                  title={`Move to ${targetCol.title}`}
-                                >
-                                  → {targetCol.title.slice(0, 3)}
-                                </button>
-                              );
-                            })}
+                            <button
+                              onClick={() => onOpenTaskModal(task)}
+                              className="text-slate-400 hover:text-indigo-600 p-1 rounded hover:bg-slate-50"
+                              title="Edit"
+                            >
+                              <Edit3 size={13} />
+                            </button>
                           </div>
                         </div>
                       </div>
                     );
                   })
                 )}
-              </div>
-
-              {/* Add Task Quick Action Footer */}
-              <div className="p-3 border-t border-[#c4c7c7]/30 bg-[#f4f4f0] rounded-b-lg">
-                <button
-                  onClick={() => onOpenTaskModal(undefined, column.id)}
-                  className="w-full text-xs font-semibold text-[#444748] hover:text-[#181919] py-1.5 px-3 rounded hover:bg-[#e3e2df] transition-colors flex items-center justify-center gap-1.5"
-                >
-                  <Plus size={14} /> Add Task
-                </button>
               </div>
             </div>
           );
