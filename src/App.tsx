@@ -18,8 +18,10 @@ import {
   saveColumns,
   loadBoards,
   saveBoards,
-  loadSchedule,
-  saveSchedule,
+  loadSchedulesMap,
+  saveSchedulesMap,
+  getScheduleForDate,
+  createFreshScheduleForDate,
   computeMetrics,
   createNewBoard,
   createNewStage,
@@ -32,7 +34,10 @@ export default function App() {
   const [currentBoardId, setCurrentBoardId] = useState<string>(() => boards[0]?.id || INITIAL_BOARD.id);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [columns, setColumns] = useState<Column[]>([]);
-  const [schedule, setSchedule] = useState<DailySchedule>({ date: '', slots: [] });
+  const [schedulesMap, setSchedulesMap] = useState<Record<string, DailySchedule>>({});
+  const [selectedPlannerDate, setSelectedPlannerDate] = useState<string>(
+    () => new Date().toISOString().split('T')[0]
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
@@ -54,7 +59,8 @@ export default function App() {
     setBoards(loadedB);
     const activeB = loadedB.find((b) => b.id === currentBoardId) || loadedB[0] || INITIAL_BOARD;
     setColumns(activeB.stages || activeB.columns || loadColumns());
-    setSchedule(loadSchedule());
+    const map = loadSchedulesMap();
+    setSchedulesMap(map);
   }, []);
 
   // Save tasks on change
@@ -76,8 +82,11 @@ export default function App() {
   };
 
   const updateScheduleState = (newSched: DailySchedule) => {
-    setSchedule(newSched);
-    saveSchedule(newSched);
+    if (newSched.date) {
+      const newMap = { ...schedulesMap, [newSched.date]: newSched };
+      setSchedulesMap(newMap);
+      saveSchedulesMap(newMap);
+    }
   };
 
   // Task Handlers
@@ -219,18 +228,25 @@ export default function App() {
   };
 
   // Daily Schedule Handlers
-  const handleUpdateSlot = (updatedSlot: TimeSlot) => {
-    const updatedSlots = schedule.slots.map((s) =>
+  const currentSchedule = getScheduleForDate(schedulesMap, selectedPlannerDate);
+
+  const handleUpdateSlotForDate = (dateStr: string, updatedSlot: TimeSlot) => {
+    const targetSched = getScheduleForDate(schedulesMap, dateStr);
+    const updatedSlots = targetSched.slots.map((s) =>
       s.id === updatedSlot.id ? updatedSlot : s
     );
-    updateScheduleState({ ...schedule, slots: updatedSlots });
+    const newSched = { date: dateStr, slots: updatedSlots };
+    const newMap = { ...schedulesMap, [dateStr]: newSched };
+    setSchedulesMap(newMap);
+    saveSchedulesMap(newMap);
   };
 
-  const handleAssignTaskToSlot = (slotId: string, taskId: string) => {
+  const handleAssignTaskToSlotForDate = (dateStr: string, slotId: string, taskId: string) => {
     const task = tasks.find((t) => t.id === taskId);
     if (!task) return;
 
-    const updatedSlots = schedule.slots.map((s) =>
+    const targetSched = getScheduleForDate(schedulesMap, dateStr);
+    const updatedSlots = targetSched.slots.map((s) =>
       s.id === slotId
         ? {
             ...s,
@@ -240,11 +256,15 @@ export default function App() {
           }
         : s
     );
-    updateScheduleState({ ...schedule, slots: updatedSlots });
+    const newSched = { date: dateStr, slots: updatedSlots };
+    const newMap = { ...schedulesMap, [dateStr]: newSched };
+    setSchedulesMap(newMap);
+    saveSchedulesMap(newMap);
   };
 
-  const handleClearSlot = (slotId: string) => {
-    const updatedSlots = schedule.slots.map((s) =>
+  const handleClearSlotForDate = (dateStr: string, slotId: string) => {
+    const targetSched = getScheduleForDate(schedulesMap, dateStr);
+    const updatedSlots = targetSched.slots.map((s) =>
       s.id === slotId
         ? {
             ...s,
@@ -255,19 +275,94 @@ export default function App() {
           }
         : s
     );
-    updateScheduleState({ ...schedule, slots: updatedSlots });
+    const newSched = { date: dateStr, slots: updatedSlots };
+    const newMap = { ...schedulesMap, [dateStr]: newSched };
+    setSchedulesMap(newMap);
+    saveSchedulesMap(newMap);
+  };
+
+  const handleCustomTitleSlotForDate = (dateStr: string, slotId: string, customTitle: string, category?: string) => {
+    const targetSched = getScheduleForDate(schedulesMap, dateStr);
+    const updatedSlots = targetSched.slots.map((s) =>
+      s.id === slotId
+        ? {
+            ...s,
+            customTitle,
+            category: category || s.category || 'Deep Work',
+          }
+        : s
+    );
+    const newSched = { date: dateStr, slots: updatedSlots };
+    const newMap = { ...schedulesMap, [dateStr]: newSched };
+    setSchedulesMap(newMap);
+    saveSchedulesMap(newMap);
+  };
+
+  const handleAddSlotForDate = (dateStr: string, timeStr: string, customTitle?: string, category?: string) => {
+    const targetSched = getScheduleForDate(schedulesMap, dateStr);
+    const newSlot: TimeSlot = {
+      id: `slot_${dateStr}_${Date.now()}`,
+      time: timeStr,
+      customTitle,
+      category,
+      completed: false,
+    };
+    const newSched = { date: dateStr, slots: [...targetSched.slots, newSlot] };
+    const newMap = { ...schedulesMap, [dateStr]: newSched };
+    setSchedulesMap(newMap);
+    saveSchedulesMap(newMap);
+  };
+
+  const handleDeleteSlotForDate = (dateStr: string, slotId: string) => {
+    const targetSched = getScheduleForDate(schedulesMap, dateStr);
+    const updatedSlots = targetSched.slots.filter((s) => s.id !== slotId);
+    const newSched = { date: dateStr, slots: updatedSlots };
+    const newMap = { ...schedulesMap, [dateStr]: newSched };
+    setSchedulesMap(newMap);
+    saveSchedulesMap(newMap);
+  };
+
+  const handleEditSlotTimeForDate = (dateStr: string, slotId: string, newTimeLabel: string) => {
+    const targetSched = getScheduleForDate(schedulesMap, dateStr);
+    const updatedSlots = targetSched.slots.map((s) =>
+      s.id === slotId ? { ...s, time: newTimeLabel } : s
+    );
+    const newSched = { date: dateStr, slots: updatedSlots };
+    const newMap = { ...schedulesMap, [dateStr]: newSched };
+    setSchedulesMap(newMap);
+    saveSchedulesMap(newMap);
+  };
+
+  const handleSaveSlotForDate = (dateStr: string, slot: TimeSlot) => {
+    const targetSched = getScheduleForDate(schedulesMap, dateStr);
+    const exists = targetSched.slots.some((s) => s.id === slot.id);
+    const updatedSlots = exists
+      ? targetSched.slots.map((s) => (s.id === slot.id ? slot : s))
+      : [...targetSched.slots, slot];
+    const newSched = { date: dateStr, slots: updatedSlots };
+    const newMap = { ...schedulesMap, [dateStr]: newSched };
+    setSchedulesMap(newMap);
+    saveSchedulesMap(newMap);
+  };
+
+  const handleResetDayForDate = (dateStr: string) => {
+    const fresh = createFreshScheduleForDate(dateStr);
+    const newMap = { ...schedulesMap, [dateStr]: fresh };
+    setSchedulesMap(newMap);
+    saveSchedulesMap(newMap);
   };
 
   // Reset, Export, Import Handlers
   const handleResetData = () => {
     updateTasksState(INITIAL_TASKS);
     updateColumnsState(INITIAL_COLUMNS);
-    updateScheduleState(INITIAL_SCHEDULE);
+    const map = loadSchedulesMap();
+    setSchedulesMap(map);
   };
 
   const handleExportData = () => {
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(
-      JSON.stringify({ tasks, columns, schedule }, null, 2)
+      JSON.stringify({ tasks, columns, schedulesMap }, null, 2)
     );
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute('href', dataStr);
@@ -282,7 +377,10 @@ export default function App() {
       const parsed = JSON.parse(jsonStr);
       if (parsed.tasks && Array.isArray(parsed.tasks)) updateTasksState(parsed.tasks);
       if (parsed.columns && Array.isArray(parsed.columns)) updateColumnsState(parsed.columns);
-      if (parsed.schedule && parsed.schedule.slots) updateScheduleState(parsed.schedule);
+      if (parsed.schedulesMap && typeof parsed.schedulesMap === 'object') {
+        setSchedulesMap(parsed.schedulesMap);
+        saveSchedulesMap(parsed.schedulesMap);
+      }
     } catch (e) {
       alert('Invalid JSON backup file.');
     }
@@ -293,7 +391,7 @@ export default function App() {
   const archiveCount = tasks.filter((t) => t.archived && !t.trashed).length;
   const trashCount = tasks.filter((t) => t.trashed).length;
 
-  const metrics = computeMetrics(tasks, schedule);
+  const metrics = computeMetrics(tasks, currentSchedule);
 
   const activeBoard = boards.find((b) => b.id === currentBoardId) || boards[0] || INITIAL_BOARD;
 
@@ -359,11 +457,23 @@ export default function App() {
 
         {activeTab === 'planner' && (
           <PlannerView
-            schedule={schedule}
+            selectedDate={selectedPlannerDate}
+            onDateChange={setSelectedPlannerDate}
+            schedule={currentSchedule}
+            schedulesMap={schedulesMap}
             tasks={tasks}
-            onUpdateSlot={handleUpdateSlot}
-            onAssignTaskToSlot={handleAssignTaskToSlot}
-            onClearSlot={handleClearSlot}
+            boards={boards}
+            currentBoardId={currentBoardId}
+            columns={columns}
+            onUpdateSlot={handleUpdateSlotForDate}
+            onSaveSlot={handleSaveSlotForDate}
+            onAssignTaskToSlot={handleAssignTaskToSlotForDate}
+            onClearSlot={handleClearSlotForDate}
+            onCustomTitleSlot={handleCustomTitleSlotForDate}
+            onAddSlot={handleAddSlotForDate}
+            onDeleteSlot={handleDeleteSlotForDate}
+            onEditSlotTime={handleEditSlotTimeForDate}
+            onResetDay={handleResetDayForDate}
             onOpenTaskModal={handleOpenTaskModal}
           />
         )}
@@ -372,7 +482,7 @@ export default function App() {
           <AnalyticsView
             metrics={metrics}
             tasks={tasks}
-            schedule={schedule}
+            schedule={currentSchedule}
           />
         )}
 

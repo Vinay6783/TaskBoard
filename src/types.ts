@@ -49,10 +49,16 @@ export interface Board {
 
 export interface TimeSlot {
   id: string;
-  time: string; // e.g., '08:00 AM'
+  time: string; // Display label e.g. '08:00 AM' or '08:00 AM - 08:30 AM (30m)'
+  startTime?: string;
+  endTime?: string;
+  durationMinutes?: number;
+  startMinutes?: number; // Minutes from 00:00 (e.g. 540 for 09:00 AM)
+  endMinutes?: number;   // Minutes from 00:00 (e.g. 570 for 09:30 AM)
   taskId?: string;
   customTitle?: string;
   category?: string;
+  color?: string;
   completed: boolean;
   notes?: string;
 }

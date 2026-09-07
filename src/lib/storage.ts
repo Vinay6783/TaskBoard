@@ -1,10 +1,98 @@
-import { Task, Column, Board, DailySchedule, ConsistencyMetrics } from '../types';
-import { INITIAL_COLUMNS, INITIAL_TASKS, INITIAL_SCHEDULE, INITIAL_BOARD } from '../data/initialData';
+import { Task, Column, Board, DailySchedule, TimeSlot, ConsistencyMetrics } from '../types';
+import { INITIAL_COLUMNS, INITIAL_TASKS, INITIAL_SCHEDULE, INITIAL_BOARD, DEFAULT_TIME_SLOTS } from '../data/initialData';
 
 const TASKS_KEY = 'taskboard_tasks_v1';
 const COLUMNS_KEY = 'taskboard_columns_v1';
 const BOARDS_KEY = 'taskboard_boards_v1';
 const SCHEDULE_KEY = 'taskboard_schedule_v1';
+const SCHEDULES_MAP_KEY = 'taskboard_schedules_map_v1';
+
+export function createFreshScheduleForDate(dateStr: string): DailySchedule {
+  return {
+    date: dateStr,
+    slots: DEFAULT_TIME_SLOTS.map((time, idx) => ({
+      id: `slot_${dateStr}_${idx}`,
+      time,
+      completed: false,
+    })),
+  };
+}
+
+export function loadSchedulesMap(): Record<string, DailySchedule> {
+  const todayStr = new Date().toISOString().split('T')[0];
+  const map: Record<string, DailySchedule> = {};
+
+  try {
+    const raw = localStorage.getItem(SCHEDULES_MAP_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        Object.assign(map, parsed);
+      }
+    }
+  } catch (e) {
+    console.error('Failed to load schedules map', e);
+  }
+
+  // Fallback / initial single schedule from v1
+  if (!map[todayStr]) {
+    try {
+      const singleRaw = localStorage.getItem(SCHEDULE_KEY);
+      if (singleRaw) {
+        const single = JSON.parse(singleRaw);
+        if (single && single.slots) {
+          map[todayStr] = { ...single, date: todayStr };
+        }
+      }
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // Ensure initial schedule is set for today if missing
+  if (!map[todayStr]) {
+    map[todayStr] = INITIAL_SCHEDULE;
+  }
+
+  // Seed yesterday's past record so user has immediate past history to inspect
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = yesterday.toISOString().split('T')[0];
+  if (!map[yesterdayStr]) {
+    map[yesterdayStr] = {
+      date: yesterdayStr,
+      slots: [
+        { id: `slot_${yesterdayStr}_1`, time: '08:00 AM', customTitle: 'Morning Focus & Sprint Review', category: 'Planning', completed: true },
+        { id: `slot_${yesterdayStr}_2`, time: '09:00 AM', customTitle: 'Core Architecture Refactoring', category: 'Deep Work', completed: true },
+        { id: `slot_${yesterdayStr}_3`, time: '10:00 AM', customTitle: 'Core Architecture Refactoring (Cont.)', category: 'Deep Work', completed: true },
+        { id: `slot_${yesterdayStr}_4`, time: '11:00 AM', customTitle: 'Team Sync & Standup', category: 'Admin & Ops', completed: true },
+        { id: `slot_${yesterdayStr}_5`, time: '12:00 PM', customTitle: 'Lunch Break & Reset', category: 'Admin & Ops', completed: true },
+        { id: `slot_${yesterdayStr}_6`, time: '01:00 PM', customTitle: 'Client Review & Feedback', category: 'Admin & Ops', completed: true },
+        { id: `slot_${yesterdayStr}_7`, time: '02:00 PM', customTitle: 'UI Polish & Accessibility Audit', category: 'Deep Work', completed: true },
+        { id: `slot_${yesterdayStr}_8`, time: '03:00 PM', customTitle: 'Testing & Release Tagging', category: 'Deep Work', completed: true },
+        { id: `slot_${yesterdayStr}_9`, time: '04:00 PM', customTitle: 'Day Wrap-Up & Notes', category: 'Planning', completed: true },
+      ],
+    };
+  }
+
+  return map;
+}
+
+export function saveSchedulesMap(map: Record<string, DailySchedule>): void {
+  try {
+    localStorage.setItem(SCHEDULES_MAP_KEY, JSON.stringify(map));
+  } catch (e) {
+    console.error('Failed to save schedules map', e);
+  }
+}
+
+export function getScheduleForDate(map: Record<string, DailySchedule>, dateStr: string): DailySchedule {
+  if (map[dateStr]) {
+    return map[dateStr];
+  }
+  // Fresh allocation for any unallocated date
+  return createFreshScheduleForDate(dateStr);
+}
 
 export function loadBoards(): Board[] {
   try {
@@ -102,18 +190,19 @@ export function saveColumns(columns: Column[]): void {
 }
 
 export function loadSchedule(): DailySchedule {
-  try {
-    const raw = localStorage.getItem(SCHEDULE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) {
-    console.error('Failed to load schedule', e);
-  }
-  return INITIAL_SCHEDULE;
+  const map = loadSchedulesMap();
+  const todayStr = new Date().toISOString().split('T')[0];
+  return getScheduleForDate(map, todayStr);
 }
 
 export function saveSchedule(schedule: DailySchedule): void {
   try {
     localStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedule));
+    const map = loadSchedulesMap();
+    if (schedule.date) {
+      map[schedule.date] = schedule;
+      saveSchedulesMap(map);
+    }
   } catch (e) {
     console.error('Failed to save schedule', e);
   }
